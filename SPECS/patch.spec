@@ -1,7 +1,7 @@
 Summary: Utility for modifying/upgrading files
 Name: patch
 Version: 2.7.1
-Release: 8%{?dist}
+Release: 10%{?dist}
 License: GPLv3+
 URL: http://www.gnu.org/software/patch/patch.html
 Group: Development/Tools
@@ -9,12 +9,14 @@ Source: ftp://ftp.gnu.org/gnu/patch/patch-%{version}.tar.xz
 Patch1: patch-remove-empty-dir.patch
 Patch2: patch-args.patch
 Patch3: patch-args-segfault.patch
+Patch4: patch-2.7.1-CVE-2018-1000156.patch
 Patch100: patch-selinux.patch
 Buildroot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 BuildRequires: libselinux-devel
 BuildRequires: libattr-devel
 BuildRequires: ed
+BuildRequires: automake autoconf
 
 %description
 The patch program applies diff files to originals.  The diff command
@@ -37,6 +39,9 @@ applications.
 
 # Don't segfault when given bad arguments (bug #972330).
 %patch3 -p1 -b .args-segfault
+
+# CVE-2018-1000156, Malicious patch files cause ed to execute arbitrary commands
+%patch4 -p1 -b .CVE-2018-1000156
 
 # SELinux support.
 %patch100 -p1 -b .selinux
@@ -66,6 +71,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/*/*
 
 %changelog
+* Fri Apr 13 2018 Than Ngo <than@redhat.com> - 2.7.1-10
+- Fixed Coverity reported issues
+
+* Mon Apr 09 2018 Than Ngo <than@redhat.com> - 2.7.1-9
+- Fixed CVE-2018-1000156 - Malicious patch files cause ed to execute arbitrary commands
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 2.7.1-8
 - Mass rebuild 2014-01-24
 
