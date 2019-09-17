@@ -3,7 +3,7 @@
 Summary: Utility for modifying/upgrading files
 Name: patch
 Version: 2.7.6
-Release: 8%{?dist}
+Release: 9%{?dist}
 License: GPLv3+
 URL: http://www.gnu.org/software/patch/patch.html
 Group: Development/Tools
@@ -12,6 +12,7 @@ Patch1: patch-2.7.6-CVE-2018-6951.patch
 Patch2: patch-CVE-2018-1000156.patch
 Patch3: patch-2.7.6-gcc8.patch
 Patch4: patch-2.7.6-CVE-2018-6952.patch
+Patch5: patch-2.7.6-CVE-2018-20969.patch
 Patch100: patch-selinux.patch
 BuildRequires: libselinux-devel
 BuildRequires: libattr-devel
@@ -45,6 +46,9 @@ applications.
 # CVE-2018-6952, Double free of memory
 %patch4 -p1 -b .CVE-2018-6952
 
+# CVE-2018-20969, do_ed_script in pch.c does not block strings beginning with a ! character
+%patch5 -p1 -b .CVE-2018-20969
+
 # SELinux support.
 %patch100 -p1 -b .selinux
 
@@ -71,6 +75,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/*/*
 
 %changelog
+* Mon Sep 02 2019 Than Ngo <than@redhat.com> - 2.7.6-9
+- CVE-2018-20969, invoke ed directly instead of using the shell
+
 * Tue Nov 27 2018 Than Ngo <than@redhat.com> - 2.7.6-8
 - Added virtual provides for bundled gnulib library
 
