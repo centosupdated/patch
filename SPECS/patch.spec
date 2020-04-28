@@ -3,7 +3,7 @@
 Summary: Utility for modifying/upgrading files
 Name: patch
 Version: 2.7.6
-Release: 9%{?dist}
+Release: 11%{?dist}
 License: GPLv3+
 URL: http://www.gnu.org/software/patch/patch.html
 Group: Development/Tools
@@ -13,6 +13,8 @@ Patch2: patch-CVE-2018-1000156.patch
 Patch3: patch-2.7.6-gcc8.patch
 Patch4: patch-2.7.6-CVE-2018-6952.patch
 Patch5: patch-2.7.6-CVE-2018-20969.patch
+Patch6: patch-2.7.6-CVE-2019-13636-symlinks.patch
+Patch7: patch-2.7.x-abort_when_cleaning_up_fails.patch
 Patch100: patch-selinux.patch
 BuildRequires: libselinux-devel
 BuildRequires: libattr-devel
@@ -49,6 +51,12 @@ applications.
 # CVE-2018-20969, do_ed_script in pch.c does not block strings beginning with a ! character
 %patch5 -p1 -b .CVE-2018-20969
 
+# CVE-2019-13636, Don't follow symlinks unless --follow-symlinks is given
+%patch6 -p1 -b .CVE-2019-13636
+
+# bz#1665928, Abort when cleaning up fails
+%patch7 -p1 -b .abort_when_cleaning_up_fails
+
 # SELinux support.
 %patch100 -p1 -b .selinux
 
@@ -75,6 +83,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/*/*
 
 %changelog
+* Tue Nov 19 2019 Than Ngo <than@redhat.com> - 2.7.6-11
+- Related: #1733565, apply the patch correctly
+
+* Tue Nov 19 2019 Than Ngo <than@redhat.com> - 2.7.6-10
+- CVE-2019-13636 , Don't follow symlinks unless --follow-symlinks is given
+- Resolves: #1665928, patch has a huge error output and segfaults when the file to be patched does not exist
+
 * Mon Sep 02 2019 Than Ngo <than@redhat.com> - 2.7.6-9
 - CVE-2018-20969, invoke ed directly instead of using the shell
 
